@@ -4,6 +4,7 @@ using Content.Server.Body.Components;
 using Content.Server.Chat.Systems;
 using Content.Shared.Alert;
 using Content.Shared.Atmos;
+using Content.Shared.Bed.Sleep;
 using Content.Shared.Body.Components;
 using Content.Shared.Chat;
 using Content.Shared.Chemistry.Components;
@@ -21,10 +22,12 @@ using JetBrains.Annotations;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 using Content.Shared._Starlight.BreathOrgan.Components;
+using Content.Shared._Starlight.Medical.Body.Components;
 using Content.Shared._Starlight.Medical.Body.Events;
 using Content.Shared._Starlight.Medical.Body.Prototypes;
 using Content.Shared._Starlight.Medical.Body.Systems;
 using Content.Shared._Starlight.Actions.Components;
+using Content.Shared._Starlight.CosmicCult.Components;
 
 namespace Content.Server._Starlight.Medical.Body.Systems;
 
@@ -43,8 +46,10 @@ public sealed partial class RespiratorSystem : EntitySystem
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private SharedEntityConditionsSystem _entityConditions = default!;
     [Dependency] private SharedSolutionContainerSystem _solutionContainerSystem = default!;
+    [Dependency] private MetabolizerSystem _metabolizerSystem = default!;
 
-    private static readonly ProtoId<MetabolismGroupPrototype> GasId = new("Gas");
+    private static readonly ProtoId<MetabolismStagePrototype> RespirationStage = new("Respiration");
+    private const float SleepingBreathNeedMultiplier = 1f / 3f;
 
     public override void Initialize()
     {
@@ -68,6 +73,15 @@ public sealed partial class RespiratorSystem : EntitySystem
         ent.Comp.NextUpdate = _gameTiming.CurTime + ent.Comp.AdjustedUpdateInterval;
     }
 
+    private float GetBreathNeedMultiplier(EntityUid uid) =>
+        HasComp<SleepingComponent>(uid) ? SleepingBreathNeedMultiplier : 1f;
+
+    private float GetBreathGasEffectMultiplier(EntityUid uid)
+    {
+        var breathNeedMultiplier = GetBreathNeedMultiplier(uid);
+        return breathNeedMultiplier > 0f ? 1f / breathNeedMultiplier : 1f;
+    }
+
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
@@ -83,9 +97,10 @@ public sealed partial class RespiratorSystem : EntitySystem
             if (_mobState.IsDead(uid))
                 continue;
 
-            UpdateSaturation(uid, -(float)respirator.UpdateInterval.TotalSeconds, respirator);
+            var breathNeedMultiplier = GetBreathNeedMultiplier(uid);
+            UpdateSaturation(uid, -(float)respirator.UpdateInterval.TotalSeconds * breathNeedMultiplier, respirator);
 
-            if (!(_mobState.IsIncapacitated(uid) // cannot breathe in crit.
+            if (!(_mobState.IsIncapacitated(uid) || _mobState.IsSoftCritical(uid) // cannot breathe in crit.
                 || HasComp<HeldBreathComponent>(uid) // Starlight Edit - hold your breath
                 || HasComp<WrappedComponent>(uid))) // Starlight Edit - cannot breathe while wrapped in a web
             {
@@ -104,6 +119,13 @@ public sealed partial class RespiratorSystem : EntitySystem
 
             if (respirator.Saturation < respirator.SuffocationThreshold)
             {
+                if (TryComp<CosmicCultComponent>(uid, out var cultComp) && !cultComp.Respiration && !_mobState.IsIncapacitated(uid))
+                {
+                    StopSuffocation((uid, respirator));
+                    respirator.SuffocationCycles = 0;
+                    continue;
+                }
+
                 if (_gameTiming.CurTime >= respirator.LastGaspEmoteTime + respirator.GaspEmoteCooldown)
                 {
                     respirator.LastGaspEmoteTime = _gameTiming.CurTime;
@@ -141,7 +163,7 @@ public sealed partial class RespiratorSystem : EntitySystem
         if (ev.Gas is null)
             return;
 
-        var gas = ev.Gas.RemoveVolume(entity.Comp.BreathVolume);
+        var gas = ev.Gas.RemoveVolume(entity.Comp.BreathVolume * GetBreathNeedMultiplier(entity.Owner));
 
         var inhaleEv = new InhaledGasEvent(gas);
         RaiseLocalEvent(entity, ref inhaleEv);
@@ -186,7 +208,7 @@ public sealed partial class RespiratorSystem : EntitySystem
     /// </summary>
     public bool IsBreathing(Entity<RespiratorComponent?> ent)
     {
-        if (_mobState.IsIncapacitated(ent))
+        if (_mobState.IsIncapacitated(ent) || _mobState.IsSoftCritical(ent))
             return false;
 
         if (!Resolve(ent, ref ent.Comp))
@@ -202,7 +224,7 @@ public sealed partial class RespiratorSystem : EntitySystem
     /// <returns>Returns true only if the air is not toxic, and it wouldn't suffocate.</returns>
     public bool CanMetabolizeInhaledAir(Entity<RespiratorComponent?> ent)
     {
-        if (!Resolve(ent, ref ent.Comp))
+        if (!Resolve(ent, ref ent.Comp, false))
             return false;
 
         // Get the gas at our location but don't actually remove it from the gas mixture.
@@ -250,7 +272,7 @@ public sealed partial class RespiratorSystem : EntitySystem
         if (organs.Count == 0)
             return;
 
-        var solution = _lungSystem.GasToReagent(args.Gas);
+        var solution = _lungSystem.GasToReagent(args.Gas, GetBreathGasEffectMultiplier(ent.Owner));
 
         var saturation = 0f;
         foreach (var organ in organs)
@@ -277,13 +299,14 @@ public sealed partial class RespiratorSystem : EntitySystem
         if (organs.Count == 0)
             return false;
 
+        var gasEffectMultiplier = GetBreathGasEffectMultiplier(entity.Owner);
         var lungRatio = 1.0f / organs.Count;
         var splitGas = organs.Count == 1 ? gas : gas.RemoveRatio(lungRatio);
         foreach (var (organUid, lung, _) in organs)
         {
             // Merge doesn't remove gas from the giver.
             _atmosSys.Merge(lung.Air, splitGas);
-            _lungSystem.GasToReagent(organUid, lung);
+            _lungSystem.GasToReagent(organUid, lung, gasEffectMultiplier);
         }
 
         return true;
@@ -325,7 +348,7 @@ public sealed partial class RespiratorSystem : EntitySystem
         if (!Resolve(lung, ref lung.Comp))
             return 0;
 
-        if (lung.Comp.MetabolismGroups == null)
+        if (!_metabolizerSystem.HasStage(lung, RespirationStage))
             return 0;
 
         float saturation = 0;
@@ -335,7 +358,7 @@ public sealed partial class RespiratorSystem : EntitySystem
             if (reagent.Metabolisms == null)
                 continue;
 
-            if (!reagent.Metabolisms.TryGetValue(GasId, out var entry))
+            if (!reagent.Metabolisms.Metabolisms.TryGetValue(RespirationStage, out var entry))
                 continue;
 
             foreach (var effect in entry.Effects)

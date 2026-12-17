@@ -42,6 +42,8 @@
         path: "/Audio/Weapons/smash.ogg"
     - type: Damageable
       damageContainer: Shield
+    - type: ExaminableDamage
+      messages: ShieldMessages
     - type: Destructible
       thresholds:
         - trigger:
@@ -69,9 +71,10 @@
                   max: 13
     - type: Repairable # Negative values represent healing
       damage:
-        groups:
-          Brute: -60 # 20 of each Brute Type - 20% of a basic shield HP
         types:
+          Blunt: -20
+          Piercing: -20
+          Slash: -20
           Heat: -20
       fuelCost: 10 # 1/2 of a Welder for a full repair
       doAfterDelay: 5
@@ -336,17 +339,22 @@
       - type: DisarmMalus
         malus: 0.6
     - type: Sprite
-      sprite: Objects/Weapons/Melee/e_shield.rsi
+      sprite: _Starlight/Objects/Weapons/Melee/e_shield.rsi
       layers:
         - state: eshield-icon
-        - state: eshield-on
+        - state: eshield-on-base
           color: "#FFFFFF"
           visible: false
           shader: unshaded
           map: [ "shield" ]
+        - state: eshield-on-overlay
+          color: '#FFFFFF'
+          visible: false
+          shader: unshaded
+          map: [ "overlay" ]
     - type: Item
       size: Small
-      sprite: Objects/Weapons/Melee/e_shield.rsi
+      sprite: _Starlight/Objects/Weapons/Melee/e_shield.rsi
       heldPrefix: eshield
     - type: UseDelay
       delay: 0.5
@@ -354,11 +362,19 @@
       spriteLayer: shield
       inhandVisuals:
         left:
-          - state: inhand-left-shield
+          - state: inhand-left-shield-base
             shader: unshaded
+          - state: inhand-left-shield-overlay
+            shader: unshaded
+            map: [ "overlay" ]
         right:
-          - state: inhand-right-shield
+          - state: inhand-right-shield-base
             shader: unshaded
+          - state: inhand-right-shield-overlay
+            shader: unshaded
+            map: [ "overlay" ]
+      modulateIgnoreLayers: [ "overlay" ]
+      additionalLayers: [ "overlay" ]
     - type: PointLight
       netsync: false
       enabled: false
@@ -403,13 +419,75 @@
         - Shield
     - type: Pierceable
       level: HardenedMetal
+    - type: EnergyColor
+      color: '#66b4fd'
 
 - type: entity
-  name: X-03 green phase shield
-  parent: [BaseItem, BaseCentcommContraband ]
-  id: GreenLightShield
+  parent: EnergyShieldUnbreakable
+  id: EnergyShieldXenoborg
+  suffix: Xenoborg
+  categories: [ HideSpawnMenu ]
+  components:
+    - type: EmpDisruptibleToggle
+
+- type: entity
+  parent: BaseShield
+  id: ChangelingShield
+  name: organic shield
+  description: A large, fleshy shield.
+  components:
+    - type: Sprite
+      sprite: _Starlight/Objects/Weapons/Melee/shields.rsi
+      state: ling-icon
+    - type: Item
+      sprite: _Starlight/Objects/Weapons/Melee/shields.rsi
+      heldPrefix: ling
+    - type: Destructible
+      thresholds:
+        - trigger:
+            !type:DamageTrigger
+            damage: 80
+          behaviors:
+            - !type:DoActsBehavior
+              acts: [ "Destruction" ]
+        - trigger:
+            !type:DamageTrigger
+            damage: 50
+          behaviors:
+            - !type:DoActsBehavior
+              acts: [ "Destruction" ]
+            - !type:PlaySoundBehavior
+              sound:
+                collection: MetalBreak
+    - type: Blocking
+      passiveBlockModifier:
+        coefficients:
+          Blunt: 0.75 # It costs biomass to use, and makes you a target. A bit worse than the Paladin Shield.
+          Piercing: 0.85
+          Slash: 0.75
+      activeBlockModifier:
+        coefficients:
+          Blunt: 0.6
+          Piercing: 0.65
+          Slash: 0.6
+        flatReductions:
+          Blunt: 1
+          Piercing: 0.5
+          Slash: 1
+    - type: MeleeWeapon
+      damage:
+        types:
+          Blunt: 12 # I mean, you can swing it if you want.
+      soundHit:
+        path: "/Audio/Weapons/smash.ogg"
+
+- type: entity
+  name: X-03 phase shield
+  parent: BaseItem
+  id: BaseLightShield
+  abstract: true
   categories: [ DoNotMap ]
-  description: Reverse engineered from a prototype that NT loaned CentComm, the wavelength has been tweaked to the glorious CentComm Green. While active, the micro-reactor cannot vent excess heat and needs to be shut off for a while to re-charge.
+  description: An experimental hardlight shield that has a micro reactor in place of the syndicate chemical based battery. While active, the micro-reactor cannot vent excess heat and needs to be shut off for a while to re-charge.
   components:
     - type: ItemToggle
       soundActivate:
@@ -431,29 +509,59 @@
       - Belt
       - suitStorage
     - type: Sprite
-      sprite: _Starlight/Objects/Weapons/Melee/greenlight_shield.rsi
+      sprite: _Starlight/Objects/Weapons/Melee/nt_energy_shield.rsi
       layers:
         - state: off-icon
+        - state: on-icon-base
+          visible: false
+          map: [ "base" ]
         - state: on-icon
           color: "#FFFFFF"
           visible: false
           shader: unshaded
           map: [ "shield" ]
+        - state: on-icon-overlay
+          color: "#FFFFFF"
+          visible: false
+          shader: unshaded
+          map: [ "overlay" ]
     - type: Item
       size: Small
-      sprite: _Starlight/Objects/Weapons/Melee/greenlight_shield.rsi
+      sprite: _Starlight/Objects/Weapons/Melee/nt_energy_shield.rsi
       heldPrefix: off
+    - type: EnergyColor
+      color: "#9bcefe"
+      hackingLocked: true
+      hackingUnlockQuality: Cutting
     - type: UseDelay
       delay: 0.5
     - type: ToggleableVisuals
       spriteLayer: shield
+      additionalLayers:
+        - base
+        - overlay
       inhandVisuals:
         left:
+          - state: on-inhand-left-base
+            map: [ "ntshield-base" ]
           - state: on-inhand-left
+            map: [ "ntshield-shield" ]
+            shader: unshaded
+          - state: on-inhand-left-overlay
+            map: [ "ntshield-overlay" ]
             shader: unshaded
         right:
+          - state: on-inhand-right-base
+            map: [ "ntshield-base" ]
           - state: on-inhand-right
+            map: [ "ntshield-shield" ]
             shader: unshaded
+          - state: on-inhand-right-overlay
+            map: [ "ntshield-overlay" ]
+            shader: unshaded
+      modulateIgnoreLayers:
+        - base
+        - overlay
     - type: ItemTogglePointLight
     - type: Reflect
       reflectProb: 0.10
@@ -466,7 +574,7 @@
       enabled: false
       radius: 2
       energy: 3
-      color: "#439909"
+      color: "#87CEEB"
       castShadows: false
     - type: PowerCellSlot
       cellSlotId: cell_slot
@@ -509,18 +617,27 @@
       level: HardenedMetal
 
 - type: entity
+  parent: [BaseLightShield, BaseCentcommContraband]
+  id: GreenLightShield
+  name: X-03 green phase shield
+  description: Reverse engineered from a prototype that NT loaned CentComm, the wavelength has been tweaked to the glorious CentComm Green. While active, the micro-reactor cannot vent excess heat and needs to be shut off for a while to re-charge.
+  components:
+  - type: PointLight
+    color: "#439909"
+  - type: EnergyColor
+    color: "#9dfe9b"
+
+- type: entity
   name: X-03 phase shield
-  parent: [GreenLightShield, BaseBlueShieldContraband, BaseGrandTheftContraband ]
+  parent: [ BaseContrabandTier3, BaseLightShield, BaseBlueShieldContraband ]
   id: BlueLightShield
   categories: [ DoNotMap ]
   description: An experimental hardlight shield that has a micro reactor in place of the syndicate chemical based battery. While active, the micro-reactor cannot vent excess heat and needs to be shut off for a while to re-charge.
   components:
-    - type: Sprite
-      sprite: _Starlight/Objects/Weapons/Melee/bluelight_shield.rsi
     - type: PointLight
       color: "#87CEEB"
-    - type: Item
-      sprite: _Starlight/Objects/Weapons/Melee/bluelight_shield.rsi
+    - type: EnergyColor
+      color: '#9bcefe'
     - type: PowerCellDraw
       drawRate: 2  # watts while active
     - type: Blocking
@@ -541,56 +658,5 @@
           Piercing: 1
       damageEnergyDraw: 4
     - type: Contraband
-      allowedDepartments: []
-      allowedJobs: [ BlueShield ]
-
-- type: entity
-  parent: BaseShield
-  id: ChangelingShield
-  name: oraganic shield
-  description: A large, fleshy shield.
-  components:
-    - type: Sprite
-      sprite: Changeling/shields.rsi
-      state: ling-icon
-    - type: Item
-      sprite: Changeling/shields.rsi
-      heldPrefix: ling
-    - type: Destructible
-      thresholds:
-        - trigger:
-            !type:DamageTrigger
-            damage: 80
-          behaviors:
-            - !type:DoActsBehavior
-              acts: [ "Destruction" ]
-        - trigger:
-            !type:DamageTrigger
-            damage: 50
-          behaviors:
-            - !type:DoActsBehavior
-              acts: [ "Destruction" ]
-            - !type:PlaySoundBehavior
-              sound:
-                collection: MetalBreak
-    - type: Blocking
-      passiveBlockModifier:
-        coefficients:
-          Blunt: 0.75 # It costs biomass to use, and makes you a target. A bit worse than the Paladin Shield.
-          Piercing: 0.85
-          Slash: 0.75
-      activeBlockModifier:
-        coefficients:
-          Blunt: 0.6
-          Piercing: 0.65
-          Slash: 0.6
-        flatReductions:
-          Blunt: 1
-          Piercing: 0.5
-          Slash: 1
-    - type: MeleeWeapon
-      damage:
-        types:
-          Blunt: 12 # I mean, you can swing it if you want.
-      soundHit:
-        path: "/Audio/Weapons/smash.ogg"
+      tier: Tier3
+      contrabandType: NanoTrasen

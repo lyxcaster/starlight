@@ -55,20 +55,22 @@ public sealed partial class ShowHealthIconsSystem : EquipmentHudSystem<ShowHealt
 
     private void OnGetStatusIconsEvent(Entity<DamageableComponent> entity, ref GetStatusIconsEvent args)
     {
-        if (!IsActive)
+        // Starlight - start
+        if (!TryGetDamageContainersForViewer(args.Viewer, out var damageContainers))
             return;
 
-        var healthIcons = DecideHealthIcons(entity);
-
-        args.StatusIcons.AddRange(healthIcons);
+        args.StatusIcons.AddRange(DecideHealthIcons(entity, damageContainers));
+        // Starlight - end
     }
 
-    private IReadOnlyList<HealthIconPrototype> DecideHealthIcons(Entity<DamageableComponent> entity)
+    private IReadOnlyList<HealthIconPrototype> DecideHealthIcons(
+        Entity<DamageableComponent> entity,
+        HashSet<string> damageContainers) // Starlight
     {
         var damageableComponent = entity.Comp;
 
         if (damageableComponent.DamageContainerID == null ||
-            !DamageContainers.Contains(damageableComponent.DamageContainerID))
+            !damageContainers.Contains(damageableComponent.DamageContainerID)) // Starlight
         {
             return Array.Empty<HealthIconPrototype>();
         }
@@ -76,8 +78,10 @@ public sealed partial class ShowHealthIconsSystem : EquipmentHudSystem<ShowHealt
         var result = new List<HealthIconPrototype>();
 
         // Here you could check health status, diseases, mind status, etc. and pick a good icon, or multiple depending on whatever.
+        /* Starlight - Respect icon display configuration
         if (damageableComponent?.DamageContainerID == "Biological")
         {
+        */
             if (TryComp<MobStateComponent>(entity, out var state))
             {
                 // Since there is no MobState for a rotting mob, we have to deal with this case first.
@@ -86,7 +90,9 @@ public sealed partial class ShowHealthIconsSystem : EquipmentHudSystem<ShowHealt
                 else if (damageableComponent.HealthIcons.TryGetValue(state.CurrentState, out var value) && _prototypeMan.Resolve(value, out var icon))
                     result.Add(icon);
             }
+        /* Starlight
         }
+        */
 
         return result;
     }

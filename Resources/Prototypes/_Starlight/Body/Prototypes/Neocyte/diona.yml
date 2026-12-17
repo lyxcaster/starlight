@@ -1,0 +1,55 @@
+- type: body
+  id: NeoDiona
+  name: neo-diona
+  root: torso
+  slots:
+    head:
+      part: HeadDiona
+      connections:
+      - torso
+      organs:
+        brain: OrganDionaBrainNymph
+        eyes: OrganNeocyteEyes
+        tongue: OrganNeoDionaTongue
+        eye_implant: null
+        nose_implant: null # 🌟Starlight🌟
+        brain_implant: null
+    torso:
+      part: TorsoDiona
+      connections:
+      - right arm
+      - left arm
+      - right leg
+      - left leg
+      organs:
+        stomach: OrganNeoDionaStomachNymph
+        lungs: OrganNeoDionaLungsNymph
+        cavity: null
+    right arm:
+      part: RightArmNeoDiona
+      connections:
+      - right hand
+    left arm:
+      part: LeftArmNeoDiona
+      connections:
+      - left hand
+    right hand:
+      part: RightHandNeoDiona
+      organs:
+        hand_implant: null
+    left hand:
+      part: LeftHandNeoDiona
+      organs:
+        hand_implant: null
+    right leg:
+      part: RightLegNeoDiona
+      connections:
+      - right foot
+    left leg:
+      part: LeftLegNeoDiona
+      connections:
+      - left foot
+    right foot:
+      part: RightFootNeoDiona
+    left foot:
+      part: LeftFootNeoDiona

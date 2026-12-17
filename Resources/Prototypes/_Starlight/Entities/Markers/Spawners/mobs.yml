@@ -91,6 +91,32 @@
 
 - type: entity
   parent: MarkerBase
+  id: SpawnMobHostileSilicon
+  name: Hostile Silicon Spawner
+  components:
+  - type: Sprite
+    sprite: Markers/cross.rsi
+    layers:
+      - state: red
+  - type: ConditionalSpawner
+    prototypes:
+    - MobDerelictSiliconHostile
+
+- type: entity
+  id: CosmicVoidspawner
+  parent: MarkerBase
+  name: wisp spawn point
+  components:
+    - type: Sprite
+      sprite: Markers/cross.rsi
+      layers:
+        - state: red
+        - sprite: Mobs/Species/Human/parts.rsi
+          state: full
+    - type: CosmicVoidSpawn
+
+- type: entity
+  parent: MarkerBase
   id: SpawnMobKobold
   name: Kobold Spawner
   components:

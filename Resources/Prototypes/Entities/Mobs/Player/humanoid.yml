@@ -2,25 +2,6 @@
 
 - type: randomHumanoidSettings
   id: EventHumanoid
-  speciesBlacklist: # Starlight start
-    - ProtoArachnid # Can't let them spawn as ghost roles, at least, not until we can figure out how to force equip armor on them.
-    - ProtoDiona
-    - ProtoReptilian
-    - ProtoResomi
-    - ProtoVox
-    - ProtoVulp
-    - ProtoAvali
-    - ProtoFelionoid
-    - ProtoKin
-    - ProtoThaven
-    - ProtoCyclorite
-    - ProtoDwarf
-    - ProtoMoth
-    - ProtoSlimePerson
-    - ProtoLagomorph
-    - ProtoElf
-    - Protogen
-    - ProtoHuman # Starlight end
   components:
     - type: RandomHumanoidAppearance
       randomizeName: false
@@ -618,7 +599,10 @@
       sprite: Mobs/Species/Human/parts.rsi
       state: full
     - type: RandomMetadata
-      nameSegments: [ NamesDeathCommando ]
+      nameSegments:
+      - NamesDeathCommandoFirst
+      - NamesDeathCommandoLast
+      nameFormat: name-format-standard
     - type: RandomHumanoidSpawner
       settings: SyndicateAgent
 

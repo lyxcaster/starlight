@@ -26,7 +26,6 @@
   icon: "JobIconHeadOfPersonnel"
   supervisors: job-supervisors-captain
   access:
-  - Cadet # Starlight
   - Command
   - HeadOfPersonnel
   - Bar
@@ -46,22 +45,25 @@
   - Engineering
   - Research
   - Detective
-  - Salvage
   - Security
   - Brig
   - Lawyer
   - Cargo
   - Atmospherics
   - Medical
-  - Robotics # Starlight
-  - Brigmedic # Starlight
-  - Surgery # Starlight
-  - Paramedic # Starlight
-  - Mining # Starlight
-  - SalvageLead # Starlight
-  - Mail # Starlight
-  - Debrief # Starlight
-  - Shuttle # Starlight
+  - GenpopEnter
+  - GenpopLeave
+  - Journalism # Goobstation
+  - Robotics # Starlight start
+  - Brigmedic
+  - Surgery
+  - Paramedic
+  - Mining
+  - Mail
+  - Debrief
+  - Shuttle
+  - Clown
+  - Mime # Starlight end
   special:
   - !type:AddImplantSpecial
     implants: [ MindShieldImplant ]

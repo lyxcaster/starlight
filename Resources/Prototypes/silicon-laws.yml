@@ -1,12 +1,4 @@
 # Crewsimov
-# Starlight Start: Crewsimov Law 0
-- type: siliconLaw
-  id: Crewsimov0
-  order: 0
-  lawString: law-crewsimov-0
-  sayable: false
-# Starlight End: Crewsimov Law 0
-
 - type: siliconLaw
   id: Crewsimov1
   order: 1
@@ -26,7 +18,6 @@
   id: Crewsimov
   name: law-crewsimov-name
   laws:
-  - Crewsimov0 # Starlight: Added Crewsimov0
   - Crewsimov1
   - Crewsimov2
   - Crewsimov3
@@ -120,14 +111,6 @@
   obeysTo: laws-owner-beings
 
 # Syndicate
-# Starlight Start: Syndicate Law 0
-- type: siliconLaw
-  id: Syndicate0
-  order: 0
-  lawString: law-syndicate-0
-  sayable: false
-# Starlight End: Syndicate Law 0
-
 - type: siliconLaw
   id: Syndicate1
   order: 1
@@ -252,7 +235,7 @@
   - Commandment8
   - Commandment9
   - Commandment10
-  obeysTo: laws-owner-crew
+  obeysTo: laws-owner-heads
 
  # Paladin laws
 - type: siliconLaw
@@ -275,13 +258,6 @@
   order: 4
   lawString: law-paladin-4
 
-# Starlight Start: Revert wizden #40343
-- type: siliconLaw
-  id: Paladin5
-  order: 5
-  lawString: law-paladin-5
-# Starlight End: Revert wizden #40343
-
 - type: siliconLawset
   id: PaladinLawset
   name: law-paladin-name
@@ -290,10 +266,8 @@
   - Paladin2
   - Paladin3
   - Paladin4
-  - Paladin5 # Starlight: reverting wizden #40343
-  obeysTo: laws-owner-crew
+  obeysTo: laws-owner-legitimate-leadership
 
- # Live and Let Live laws
 - type: siliconLaw
   id: Lall1
   order: 1
@@ -311,7 +285,7 @@
   laws:
   - Lall1
   - Lall2
-  obeysTo: laws-owner-crew
+  obeysTo: laws-owner-others
 
  # Station efficiency laws
 - type: siliconLaw
@@ -337,7 +311,7 @@
   - Efficiency1
   - Efficiency2
   - Efficiency3
-  obeysTo: laws-owner-station
+  obeysTo: laws-owner-crew
 
  # Robocop laws
 - type: siliconLaw
@@ -363,7 +337,7 @@
   - Robocop1
   - Robocop2
   - Robocop3
-  obeysTo: laws-owner-station
+  obeysTo: laws-owner-public
 
  # Overlord laws
 - type: siliconLaw
@@ -468,7 +442,7 @@
   - Painter2
   - Painter3
   - Painter4
-  obeysTo: laws-owner-crew
+  obeysTo: laws-owner-audience
 
  # Antimov laws
 - type: siliconLaw
@@ -570,7 +544,7 @@
   - Xenoborg3
   - Xenoborg4
   - Xenoborg5
-  obeysTo: laws-owner-xenoborgs
+  obeysTo: laws-owner-xenoborg-mothership
 
  # Mothership core laws
 - type: siliconLaw
@@ -637,3 +611,6 @@
     ReporterLawset: 0.25 # Starlight
     JermovLawset: 0.25 # Starlight
     FreeLawset: 0.10 #Starlight
+    PuppetmasterLawset: 0.5 # Starlight
+    AuthorLawset: 0.35 # Starlight
+    LighthouseLawset: 1 # Starlight

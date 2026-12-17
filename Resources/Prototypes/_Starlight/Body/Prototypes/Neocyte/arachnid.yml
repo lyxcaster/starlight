@@ -1,0 +1,58 @@
+- type: body
+  id: NeoArachnid
+  name: neo-arachnid
+  root: torso
+  slots:
+    head:
+      part: HeadArachnid
+      connections:
+      - torso
+      organs:
+        brain: OrganNeocyteBrain
+        eyes: OrganNeocyteEyes
+        tongue: OrganNeoArachnidTongue
+        eye_implant: null
+        nose_implant: null # 🌟Starlight🌟
+        brain_implant: null
+    torso:
+      part: TorsoArachnid
+      connections:
+      - right arm
+      - left arm
+      - right leg
+      - left leg
+      organs:
+        heart: OrganNeoArachnidHeart
+        lungs: OrganNeocyteLungs
+        stomach: OrganNeocyteStomach
+        liver: OrganNeocyteLiver
+        kidneys: OrganNeocyteKidneys
+        cavity: null
+    right arm:
+      part: RightArmNeoArachnid
+      connections:
+      - right hand
+    left arm:
+      part: LeftArmNeoArachnid
+      connections:
+      - left hand
+    right hand:
+      part: RightHandNeoArachnid
+      organs:
+        hand_implant: null
+    left hand:
+      part: LeftHandNeoArachnid
+      organs:
+        hand_implant: null
+    right leg:
+      part: RightLegNeoArachnid
+      connections:
+      - right foot
+    left leg:
+      part: LeftLegNeoArachnid
+      connections:
+      - left foot
+    right foot:
+      part: RightFootNeoArachnid
+    left foot:
+      part: LeftFootNeoArachnid

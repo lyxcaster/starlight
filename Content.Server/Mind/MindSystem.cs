@@ -53,6 +53,10 @@ public sealed partial class MindSystem : SharedMindSystem
 
     private void OnMindContainerTerminating(EntityUid uid, MindContainerComponent component, ref EntityTerminatingEvent args)
     {
+        // A visited entity (e.g. a ghost) returns the mind to its body so we do that before we start doing container work.
+        if (TryComp(uid, out VisitingMindComponent? visitingComp) && visitingComp.MindId is { } visitingMind)
+            UnVisit(visitingMind);
+
         if (!TryGetMind(uid, out var mindId, out var mind, component))
             return;
 
@@ -230,7 +234,7 @@ public sealed partial class MindSystem : SharedMindSystem
 
             oldContainer.Mind = null;
             oldContainer.HasMind = false;
-            mind.OwnedEntity = entity;
+            mind.OwnedEntity = null;
 
             RaiseLocalEvent(oldEntity.Value, new MindRemovedMessage(mindEnt, containerEnt, entity));
             RaiseLocalEvent(mindId, new MindGotRemovedEvent(mindEnt, containerEnt, entity));

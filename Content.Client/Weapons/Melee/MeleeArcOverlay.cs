@@ -1,18 +1,16 @@
 using System.Numerics;
 using Content.Shared.CombatMode;
-using Content.Shared.Weapons.Melee;
 using Robust.Client.Graphics;
 using Robust.Client.Input;
 using Robust.Client.Player;
 using Robust.Shared.Enums;
-using Robust.Shared.Map;
 
 namespace Content.Client.Weapons.Melee;
 
 /// <summary>
 /// Debug overlay showing the arc and range of a melee weapon.
 /// </summary>
-public sealed class MeleeArcOverlay : Overlay
+public sealed partial class MeleeArcOverlay : Overlay // Starlight
 {
     private readonly IEntityManager _entManager;
     private readonly IEyeManager _eyeManager;
@@ -33,11 +31,21 @@ public sealed class MeleeArcOverlay : Overlay
         _melee = melee;
         _combatMode = combatMode;
         _transform = transform;
+        InitializeStarlight(); // Starlight
     }
 
     protected override void Draw(in OverlayDrawArgs args)
     {
         var player = _playerManager.LocalEntity;
+
+        // Starlight - start
+        if (player is not { } localPlayer
+            || !_remoteControl.TryGetViewportEntity(args, out var viewer)
+            || viewer != localPlayer)
+        {
+            return;
+        }
+        // Starlight - end
 
         if (!_entManager.TryGetComponent<TransformComponent>(player, out var xform) ||
             !_combatMode.IsInCombatMode(player))

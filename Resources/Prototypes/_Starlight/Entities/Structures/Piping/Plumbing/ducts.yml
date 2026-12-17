@@ -41,6 +41,7 @@
   - type: Clickable
   - type: InteractionOutline
   - type: SubFloorHide
+    subfloorLayer: Pipes
   - type: CollideOnAnchor
   - type: Anchorable
   - type: Pullable
@@ -121,6 +122,9 @@
       Primary: PlumbingDuctStraight
       Secondary: PlumbingDuctStraightAlt1
       Tertiary: PlumbingDuctStraightAlt2
+  - type: Construction
+    graph: DuctsPipesStarlight
+    node: straight
   - type: Item
     storedSprite:
       sprite: _Starlight/Structures/Piping/Plumbing/fluid_ducts.rsi
@@ -162,6 +166,9 @@
       Primary: PlumbingDuctBend
       Secondary: PlumbingDuctBendAlt1
       Tertiary: PlumbingDuctBendAlt2
+  - type: Construction
+    graph: DuctsPipesStarlight
+    node: bend
   - type: Item
     size: Small
     storedSprite:
@@ -202,6 +209,9 @@
       Primary: PlumbingDuctTJunction
       Secondary: PlumbingDuctTJunctionAlt1
       Tertiary: PlumbingDuctTJunctionAlt2
+  - type: Construction
+    graph: DuctsPipesStarlight
+    node: tJunction
   - type: Item
     storedSprite:
       sprite: _Starlight/Structures/Piping/Plumbing/fluid_ducts.rsi
@@ -241,6 +251,9 @@
       Primary: PlumbingDuctFourway
       Secondary: PlumbingDuctFourwayAlt1
       Tertiary: PlumbingDuctFourwayAlt2
+  - type: Construction
+    graph: DuctsPipesStarlight
+    node: fourway
   - type: Item
     size: Small
     storedSprite:
@@ -311,6 +324,9 @@
       Primary: PlumbingDuctManifold
       Secondary: PlumbingDuctManifoldAlt1
       Tertiary: PlumbingDuctManifoldAlt2
+  - type: Construction
+    graph: DuctsPipesStarlight
+    node: manifold
   - type: Item
     storedSprite:
       sprite: _Starlight/Structures/Piping/Plumbing/fluid_ducts.rsi
@@ -342,6 +358,9 @@
   - type: Sprite
     drawdepth: ThinPipeAlt1
     sprite: _Starlight/Structures/Piping/Plumbing/fluid_ducts_alt1.rsi
+  - type: Construction
+    graph: DuctsPipesStarlight
+    node: straightAlt1
 
 - type: entity
   parent: [PlumbingDuctLayerAlt2, PlumbingDuctStraight]
@@ -351,6 +370,9 @@
   - type: Sprite
     drawdepth: ThinPipeAlt2
     sprite: _Starlight/Structures/Piping/Plumbing/fluid_ducts_alt2.rsi
+  - type: Construction
+    graph: DuctsPipesStarlight
+    node: straightAlt2
 
 - type: entity
   parent: [PlumbingDuctLayerAlt1, PlumbingDuctBend]
@@ -360,6 +382,9 @@
   - type: Sprite
     drawdepth: ThinPipeAlt1
     sprite: _Starlight/Structures/Piping/Plumbing/fluid_ducts_alt1.rsi
+  - type: Construction
+    graph: DuctsPipesStarlight
+    node: bendAlt1
 
 - type: entity
   parent: [PlumbingDuctLayerAlt2, PlumbingDuctBend]
@@ -369,6 +394,9 @@
   - type: Sprite
     drawdepth: ThinPipeAlt2
     sprite: _Starlight/Structures/Piping/Plumbing/fluid_ducts_alt2.rsi
+  - type: Construction
+    graph: DuctsPipesStarlight
+    node: bendAlt2
 
 - type: entity
   parent: [PlumbingDuctLayerAlt1, PlumbingDuctTJunction]
@@ -378,6 +406,9 @@
   - type: Sprite
     drawdepth: ThinPipeAlt1
     sprite: _Starlight/Structures/Piping/Plumbing/fluid_ducts_alt1.rsi
+  - type: Construction
+    graph: DuctsPipesStarlight
+    node: tJunctionAlt1
 
 - type: entity
   parent: [PlumbingDuctLayerAlt2, PlumbingDuctTJunction]
@@ -387,6 +418,9 @@
   - type: Sprite
     drawdepth: ThinPipeAlt2
     sprite: _Starlight/Structures/Piping/Plumbing/fluid_ducts_alt2.rsi
+  - type: Construction
+    graph: DuctsPipesStarlight
+    node: tJunctionAlt2
 
 - type: entity
   parent: [PlumbingDuctLayerAlt1, PlumbingDuctFourway]
@@ -396,6 +430,9 @@
   - type: Sprite
     drawdepth: ThinPipeAlt1
     sprite: _Starlight/Structures/Piping/Plumbing/fluid_ducts_alt1.rsi
+  - type: Construction
+    graph: DuctsPipesStarlight
+    node: fourwayAlt1
 
 - type: entity
   parent: [PlumbingDuctLayerAlt2, PlumbingDuctFourway]
@@ -405,6 +442,10 @@
   - type: Sprite
     drawdepth: ThinPipeAlt2
     sprite: _Starlight/Structures/Piping/Plumbing/fluid_ducts_alt2.rsi
+  - type: Construction
+    graph: DuctsPipesStarlight
+    node: fourwayAlt2
+
 
 - type: entity
   parent: [PlumbingDuctLayerAlt1, PlumbingDuctManifold]

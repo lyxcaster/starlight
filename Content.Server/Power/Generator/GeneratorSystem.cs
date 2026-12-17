@@ -1,5 +1,4 @@
-﻿using System.Linq;
-using Content.Server._Starlight.EnergyDome;
+﻿using Content.Server._Starlight.EnergyDome;
 using Content.Server.Audio;
 using Content.Server.Fluids.EntitySystems;
 using Content.Server.Materials;
@@ -10,6 +9,7 @@ using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.FixedPoint;
 using Content.Shared.Popups;
 using Content.Shared.Power.Generator;
+using Content.Shared._Starlight.EnergyDome;
 using Robust.Server.GameObjects;
 
 namespace Content.Server.Power.Generator;

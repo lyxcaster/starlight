@@ -1,0 +1,55 @@
+- type: body
+  id: NeoSlime
+  name: neo-slime
+  root: torso
+  slots:
+    head:
+      part: HeadSlime
+      connections:
+      - torso
+      organs:
+        eyes: OrganNeoSlimePeepoids # To heal cellular
+        tongue: OrganNeoSlimeSlurpoid # To heal cellular
+        eye_implant: null
+        nose_implant: null # 🌟Starlight🌟
+    torso:
+      part: TorsoSlime
+      connections:
+      - right arm
+      - left arm
+      - right leg
+      - left leg
+      organs:
+        heart: OrganNeoSlimeHeart
+        core: SentientNeoSlimeCore
+        lungs: OrganNeoSlimeLungs # To heal cellular
+        cavity: null
+        brain_implant: null
+    right arm:
+      part: RightArmNeoSlime
+      connections:
+      - right hand
+    left arm:
+      part: LeftArmNeoSlime
+      connections:
+      - left hand
+    right hand:
+      part: RightHandNeoSlime
+      organs:
+        hand_implant: null
+    left hand:
+      part: LeftHandNeoSlime
+      organs:
+        hand_implant: null
+    right leg:
+      part: RightLegNeoSlime
+      connections:
+      - right foot
+    left leg:
+      part: LeftLegNeoSlime
+      connections:
+      - left foot
+    right foot:
+      part: RightFootNeoSlime
+    left foot:
+      part: LeftFootNeoSlime

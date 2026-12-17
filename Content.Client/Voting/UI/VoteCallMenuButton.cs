@@ -1,6 +1,5 @@
-﻿using Robust.Client.UserInterface.Controls;
-using Robust.Shared.IoC;
-using Robust.Shared.Localization;
+﻿using Content.Client._Starlight.Voting.UI;
+using Robust.Client.UserInterface.Controls;
 
 namespace Content.Client.Voting.UI
 {
@@ -12,18 +11,28 @@ namespace Content.Client.Voting.UI
     {
         [Dependency] private IVoteManager _voteManager = default!;
 
+        private VoteCallWindow? _voteCallMenu; // Starlight-edit
+
         public VoteCallMenuButton()
         {
             IoCManager.InjectDependencies(this);
 
             Text = Loc.GetString("ui-vote-menu-button");
+            ToggleMode = true;
             OnPressed += OnOnPressed;
         }
 
         private void OnOnPressed(ButtonEventArgs obj)
         {
-            var menu = new VoteCallMenu();
-            menu.OpenCentered();
+            if (_voteCallMenu is { IsOpen: true })
+            {
+                _voteCallMenu.Close();
+                return;
+            }
+
+            _voteCallMenu = new VoteCallWindow(); // Starlight-edit
+            _voteCallMenu.OnClose += () => Pressed = false;
+            _voteCallMenu.OpenCentered();
         }
 
         protected override void EnteredTree()
@@ -38,7 +47,10 @@ namespace Content.Client.Voting.UI
         {
             base.ExitedTree();
 
-            _voteManager.CanCallVoteChanged += UpdateCanCall;
+            if (_voteCallMenu is { IsOpen: true })
+                _voteCallMenu.Close();
+
+            _voteManager.CanCallVoteChanged -= UpdateCanCall; // Starlight-edit
         }
 
         private void UpdateCanCall(bool canCall)

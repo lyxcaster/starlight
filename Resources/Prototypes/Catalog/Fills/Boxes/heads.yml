@@ -11,6 +11,7 @@
         - id: CommsComputerCircuitboard
         - id: StationRecordsComputerCircuitboard
         - id: ShipyardComputerCircuitboard # Starlight
+        - id: StationGoalsComputerCircuitboard # Starlight
 
 - type: entity
   parent: ToteBase
@@ -99,7 +100,6 @@
         - id: CargoSaleComputerCircuitboard
         - id: CargoShuttleConsoleCircuitboard
         - id: SalvageMagnetMachineCircuitboard
-        - id: SalvageJobBoardComputerCircuitboard
         - id: MailTeleporterMachineCircuitboard
         - id: CargoCommsComputerCircuitboard # Starlight
 

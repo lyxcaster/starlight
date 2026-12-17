@@ -18,7 +18,6 @@
   - Engineering
   - Medical
   - Quartermaster
-  - Salvage
   - Cargo
   - Research
   - Service
@@ -34,8 +33,8 @@
   - Atmospherics
   - GenpopEnter
   - GenpopLeave
-  - Cadet # Starlight start
-  - Magistrate
+  - Journalism # Goobstation
+  - Magistrate # Starlight start
   - Ntrep
   - IAA
   - Brigmedic
@@ -44,10 +43,11 @@
   - Surgery
   - Paramedic
   - Mining
-  - SalvageLead
   - Mail
   - Debrief
-  - Shuttle # Starlight end
+  - Shuttle
+  - Clown
+  - Mime # Starlight end
 
 
 - type: accessGroup

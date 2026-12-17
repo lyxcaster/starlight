@@ -1,3 +1,4 @@
+using Content.Server._Starlight.Achievement;
 using Content.Server.Administration;
 using Content.Server.Administration.Managers;
 using Content.Server.Chat.Managers;
@@ -15,6 +16,7 @@ using Content.Shared.Emag.Systems;
 using Content.Shared.Fax;
 using Content.Shared.Fax.Components;
 using Content.Shared.Fax.Systems;
+using Content.Shared.GameTicking;
 using Content.Shared.Interaction;
 using Content.Shared.Labels.Components;
 using Content.Shared.Labels.EntitySystems;
@@ -34,13 +36,8 @@ using Robust.Shared.Prototypes;
 #region Starlight
 using Content.Shared._Starlight.Fax;
 using Content.Shared._Starlight.Fax.UI;
-using Content.Shared._Starlight.Time;
-using Content.Shared._Starlight.Utility;
 using Content.Shared.Cargo.Components;
-using Content.Shared.Emag.Components;
 using Content.Shared.Ghost;
-using Content.Shared.Inventory;
-using Robust.Shared.Utility;
 #endregion Starlight
 
 namespace Content.Server.Fax;
@@ -51,6 +48,7 @@ public sealed partial class FaxSystem : EntitySystem
     [Dependency] private IAdminManager _adminManager = default!;
     [Dependency] private ItemSlotsSystem _itemSlotsSystem = default!;
     [Dependency] private SharedAppearanceSystem _appearanceSystem = default!;
+    [Dependency] private SharedGameTicker _gameTicker = default!;
     [Dependency] private PopupSystem _popupSystem = default!;
     [Dependency] private DeviceNetworkSystem _deviceNetworkSystem = default!;
     [Dependency] private PaperSystem _paperSystem = default!;
@@ -63,12 +61,7 @@ public sealed partial class FaxSystem : EntitySystem
     [Dependency] private MetaDataSystem _metaData = default!;
     [Dependency] private FaxecuteSystem _faxecute = default!;
     [Dependency] private EmagSystem _emag = default!;
-
-    #region Starlight
-    [Dependency] private IPrototypeManager _proto = default!;
-    [Dependency] private InventorySystem _inventory = default!;
-    [Dependency] private SharedTimeSystem _time = default!;
-    #endregion
+    [Dependency] private AchievementSystem _achievements = default!; //Starlight
 
     private static readonly ProtoId<ToolQualityPrototype> ScrewingQuality = "Screwing";
 
@@ -315,6 +308,7 @@ public sealed partial class FaxSystem : EntitySystem
                     args.Data.TryGetValue(FaxConstants.FaxPaperStampedByData, out List<StampDisplayInfo>? stampedBy);
                     args.Data.TryGetValue(FaxConstants.FaxPaperPrototypeData, out string? prototypeId);
                     args.Data.TryGetValue(FaxConstants.FaxPaperLockedData, out bool? locked);
+                    args.Data.TryGetValue(FaxConstants.FaxPaperSenderFaxNameData, out string? senderFaxName);
                     // Starlight-start
                     args.Data.TryGetValue(FaxConstants.FaxSlipProduct, out string? slipProduct);
                     args.Data.TryGetValue(FaxConstants.FaxSlipRequester,  out string? slipRequester);
@@ -323,6 +317,7 @@ public sealed partial class FaxSystem : EntitySystem
                     args.Data.TryGetValue(FaxConstants.FaxSlipOrderAccount, out string? slipAccount);
                     args.Data.TryGetValue(FaxConstants.FaxMetaSender, out string? metaSender);
                     args.Data.TryGetValue(FaxConstants.FaxMetaSentAt, out string? metaSentAt);
+                    args.Data.TryGetValue(FaxConstants.FaxPaperPhotographData, out string? photographData);
                     // Starlight-end
 
 
@@ -333,16 +328,17 @@ public sealed partial class FaxSystem : EntitySystem
                         prototypeId,
                         stampState,
                         stampedBy,
-                        locked ?? false,
+                        locked ?? false, senderFaxName,
                         // Starlight-start
                         slipProduct,
                         slipRequester,
                         slipReason,
                         slipOrderQuantity,
                         slipAccount,
-                        retainMetadata: false,
+                        retainMetadata: true,
                         metaSender,
-                        metaSentAt); // Starlight-end
+                        metaSentAt,
+                        photographData: photographData); // Starlight-end
                     Receive(uid, printout, args.SenderAddress);
 
                     break;
@@ -364,16 +360,39 @@ public sealed partial class FaxSystem : EntitySystem
 
     private void OnCopyButtonPressed(EntityUid uid, FaxMachineComponent component, FaxCopyMessage args)
     {
+
+        if (TryComp<FaxableObjectComponent>(component.PaperSlot.Item, out var faxableObject) && !string.IsNullOrEmpty(faxableObject.Achievement)) _achievements.QueueUnlockAchievement(args.Actor, faxableObject.Achievement); //Starlight-edit: Achievement
         if (HasComp<MobStateComponent>(component.PaperSlot.Item))
+        {
             _faxecute.Faxecute(uid, component); // when button pressed it will hurt the mob.
+
+            // Starlight-edit
+            var printout = TryGetFaxablePrintout(component.PaperSlot.Item, component);
+            if (printout != null)
+            {
+
+                if (component.SendTimeoutRemaining > 0) return;
+                component.PrintingQueue.Enqueue(printout);
+                UpdateUserInterface(uid, component);
+                component.SendTimeoutRemaining += component.SendTimeout;
+
+            }
+
+            // Starlight-edit
+        }
         else
             Copy(uid, component, args);
     }
 
     private void OnSendButtonPressed(EntityUid uid, FaxMachineComponent component, FaxSendMessage args)
     {
+        if (TryComp<FaxableObjectComponent>(component.PaperSlot.Item, out var faxableObject) && !string.IsNullOrEmpty(faxableObject.Achievement)) _achievements.QueueUnlockAchievement(args.Actor, faxableObject.Achievement); //Starlight-edit: Achievement
         if (HasComp<MobStateComponent>(component.PaperSlot.Item))
-            _faxecute.Faxecute(uid, component); // when button pressed it will hurt the mob.
+        {
+            // Starlight-edit
+            if(SendFaxablePrintout(uid, component)) _faxecute.Faxecute(uid, component);
+            // Starlight-edit
+        }
         else
             Send(uid, component, args);
     }
@@ -433,6 +452,7 @@ public sealed partial class FaxSystem : EntitySystem
             return;
 
         component.DestinationFaxAddress = destAddress;
+        component.DestinationFaxName = component.KnownFaxes[destAddress].Name; // Starlight
 
         UpdateUserInterface(uid, component);
     }
@@ -497,8 +517,7 @@ public sealed partial class FaxSystem : EntitySystem
         if (component.SendTimeoutRemaining > 0)
             return;
 
-        var sendEntity = component.PaperSlot.Item;
-        if (sendEntity == null)
+        if (component.PaperSlot.Item is not { } sendEntity) // Starlight Edit
             return;
 
         if (!TryComp(sendEntity, out MetaDataComponent? metadata) ||
@@ -511,19 +530,21 @@ public sealed partial class FaxSystem : EntitySystem
 
         // TODO: See comment in 'Send()' about not being able to copy whole entities
         var printout = new FaxPrintout(paper.Content,
-                                       nameMod?.BaseName ?? metadata.EntityName,
-                                       labelComponent?.CurrentLabel,
-                                       metadata.EntityPrototype?.ID ?? component.PrintPaperId,
-                                       paper.StampState,
-                                       paper.StampedBy,
-                                       paper.EditingDisabled,
-                                       //starlight-start
-                                       cargoSlipComponent?.Product.Id,
-                                       cargoSlipComponent?.Requester,
-                                       cargoSlipComponent?.Reason,
-                                       cargoSlipComponent?.OrderQuantity,
-                                       cargoSlipComponent?.Account,
-                                       retainMetadata: true); //starlight-end
+                                        nameMod?.BaseName ?? metadata.EntityName,
+                                        labelComponent?.CurrentLabel,
+                                        metadata.EntityPrototype?.ID ?? component.PrintPaperId,
+                                        paper.StampState,
+                                        paper.StampedBy,
+                                        paper.EditingDisabled,
+                                        component.FaxName, // Starlight
+                                        //starlight-start
+                                        cargoSlipComponent?.Product.Id,
+                                        cargoSlipComponent?.Requester,
+                                        cargoSlipComponent?.Reason,
+                                        cargoSlipComponent?.OrderQuantity,
+                                        cargoSlipComponent?.Account,
+                                        retainMetadata: true,
+                                        photographData: _snapshotPersistence.GetSerializedData(sendEntity)); //starlight-end
 
         component.PrintingQueue.Enqueue(printout);
         component.SendTimeoutRemaining += component.SendTimeout;
@@ -552,8 +573,7 @@ public sealed partial class FaxSystem : EntitySystem
         if (component.SendTimeoutRemaining > 0)
             return;
 
-        var sendEntity = component.PaperSlot.Item;
-        if (sendEntity == null)
+        if (component.PaperSlot.Item is not { } sendEntity) // Sta
             return;
 
         if (component.DestinationFaxAddress == null)
@@ -570,14 +590,39 @@ public sealed partial class FaxSystem : EntitySystem
 
         TryComp<LabelComponent>(sendEntity, out var labelComponent);
 
+        var content = paper.Content;
+
+        #region Starlight
+        // Starlight, we have our own way to handle this, so we disable Wizden's implementation.
+        /*if (component.AddSenderInfo)
+        {
+            var faxMachineAddress = TryComp<DeviceNetworkComponent>(uid, out var deviceNetworkComponent)
+            ? deviceNetworkComponent.Address
+            : Loc.GetString("device-address-unknown");
+
+            var time = _gameTicker.RoundDuration();
+            var timeString = TimeSpan.FromSeconds(Math.Truncate(time.TotalSeconds)).ToString();
+
+            content += "\n";
+            content += Loc.GetString(component.SenderInfo,
+                ("sender_name", component.FaxName),
+                ("sender_addr", faxMachineAddress),
+                ("recipient_name", component.DestinationFaxName ?? Loc.GetString("fax-machine-popup-source-unknown")),
+                ("recipient_addr", component.DestinationFaxAddress),
+                ("time", timeString)
+            );
+        }*/
+        #endregion
+
 
         var payload = new NetworkPayload()
         {
             { DeviceNetworkConstants.Command, FaxConstants.FaxPrintCommand },
             { FaxConstants.FaxPaperNameData, nameMod?.BaseName ?? metadata.EntityName },
             { FaxConstants.FaxPaperLabelData, labelComponent?.CurrentLabel },
-            { FaxConstants.FaxPaperContentData, paper.Content },
+            { FaxConstants.FaxPaperContentData, content },
             { FaxConstants.FaxPaperLockedData, paper.EditingDisabled },
+            { FaxConstants.FaxPaperSenderFaxNameData, component.FaxName ?? Loc.GetString("fax-machine-popup-source-unknown") }
         };
 
         if (metadata.EntityPrototype != null)
@@ -596,8 +641,12 @@ public sealed partial class FaxSystem : EntitySystem
         }
 
         #region Starlight
+        if (_snapshotPersistence.GetSerializedData(sendEntity) is { } photographData)
+            payload[FaxConstants.FaxPaperPhotographData] = photographData;
+
         payload[FaxConstants.FaxMetaSender] = component.FaxName;
-        payload[FaxConstants.FaxMetaSentAt] = GetTimeStamp();
+        var time = _gameTicker.RoundDuration();
+        payload[FaxConstants.FaxMetaSentAt] = TimeSpan.FromSeconds(Math.Truncate(time.TotalSeconds)).ToString();
 
         // Cargo slip logic
         // This feels bad and hacky, probably better ways to do this...
@@ -637,11 +686,7 @@ public sealed partial class FaxSystem : EntitySystem
         if (!Resolve(uid, ref component))
             return;
 
-        var faxName = Loc.GetString("fax-machine-popup-source-unknown");
-        if (fromAddress != null && component.KnownFaxes.TryGetValue(fromAddress, out var fax)) // If message received from unknown fax address
-            faxName = fax.Name; // Starlight
-        if (!string.IsNullOrEmpty(printout.MetaSender)) // Starlight: Prefer MetaSender as it's more up to date
-            faxName = printout.MetaSender; // Starlight
+        var faxName = printout.SenderFaxName ?? Loc.GetString("fax-machine-popup-source-unknown");
 
         _popupSystem.PopupEntity(Loc.GetString("fax-machine-popup-received", ("from", faxName)), uid);
         _appearanceSystem.SetData(uid, FaxMachineVisuals.VisualState, FaxMachineVisualState.Printing);
@@ -659,15 +704,25 @@ public sealed partial class FaxSystem : EntitySystem
 
         var printout = component.PrintingQueue.Dequeue();
 
-        var entityToSpawn = printout.PrototypeId.Length == 0 ? component.PrintPaperId.ToString() : printout.PrototypeId;
-        var printed = Spawn(entityToSpawn, Transform(uid).Coordinates);
+        // Starlight start
+        var entityToSpawn = string.IsNullOrEmpty(printout.PrototypeId)
+            ? component.PrintPaperId
+            : printout.PrototypeId;
+        var xform = Transform(uid);
+        var coords = _container.TryGetOuterContainer(uid, xform, out var outerContainer)
+            ? Transform(outerContainer.Owner).Coordinates
+            : xform.Coordinates;
+        var printed = Spawn(entityToSpawn, coords);
+        if (printout.PhotographData is { } photographData)
+            _snapshotPersistence.SetSerializedData(printed, photographData);
+        // Starlight end
 
         if (TryComp<PaperComponent>(printed, out var paper))
         {
             #region Starlight
-            _paperSystem.SetContent((printed, paper), printout.RetainMetadata
-                ? printout.Content
-                : PrependContentMetadata(StripContentMetadata(printout.Content), GetTimeStamp(), printout, component));
+            _paperSystem.SetContent((printed, paper), printout is { MetaSentAt: not null, IncludeMetadata: true }
+                ? PrependContentMetadata(printout.Content, printout, component)
+                : printout.Content);
             #endregion
 
             // Apply stamps
@@ -734,8 +789,11 @@ public sealed partial class FaxSystem : EntitySystem
                 Log.Info($"Admin {client.Name} has a back slot, sending fax to them.");
                 //generate the entity
                 var entityToSpawn = printout.PrototypeId;
-                if (EntityManager.TrySpawnInContainer(entityToSpawn, worn.Value, "storagebase", out var printed))
+                if (TrySpawnInContainer(entityToSpawn, worn.Value, "storagebase", out var printed))
                 {
+                    if (printout.PhotographData is { } photographData)
+                        _snapshotPersistence.SetSerializedData(printed.Value, photographData);
+
                     if (TryComp<PaperComponent>(printed.Value, out var paper))
                     {
                         _paperSystem.SetContent((printed.Value, paper), printout.Content);
@@ -763,55 +821,4 @@ public sealed partial class FaxSystem : EntitySystem
         }
         //starlight end
     }
-
-    #region Starlight
-
-    private string GetTimeStamp()
-    {
-        var date = _time.GetDate();
-        var time = _time.GetShiftDuration();
-        return string.Format($"{date} {time:hh\\:mm}");
-    }
-
-    private static string StripContentMetadata(string content)
-    {
-        var parsed = new FormattedMessage();
-        parsed.AddMarkupPermissive(content);
-        return parsed.RemoveLeading(["meta"]).ToMarkup();
-    }
-
-    private static string PrependContentMetadata(string content, string currentTime, FaxPrintout payload, FaxMachineComponent comp)
-    {
-        const string MetaFormat = """
-        [meta][dots bold]Sent: {0} at {1}
-        Rcvd: {2} at {3}[/dots]
-        [/meta]{4}
-        """;
-        return string.Format(MetaFormat, payload.MetaSentAt, FormattedMessage.EscapeText(payload.MetaSender ?? ""),
-            currentTime, FormattedMessage.EscapeText(comp.FaxName), content);
-    }
-
-    private void UpdateMachineConfigureUserInterface(EntityUid uid, FaxMachineComponent? component = null)
-    {
-        if (!Resolve(uid, ref component))
-            return;
-
-        var state = new FaxMachineConfigureState(component.FaxName, component.CurrentGroup,
-            component.IntrinsicGroup, component.IntrinsicLocked,
-            component.Order, HasComp<EmaggedComponent>(uid));
-        _userInterface.SetUiState(uid, FaxMachineConfigureUiKey.Key, state);
-    }
-
-    private void OnConfigure(EntityUid uid, FaxMachineComponent component, FaxMachineConfigureMessage args)
-    {
-        component.FaxName = args.Name;
-        component.CurrentGroup = args.Grouping;
-        component.Order = args.Order;
-
-        _popupSystem.PopupEntity(Loc.GetString("fax-machine-configure-ui-saved"), uid, args.Actor);
-        UpdateUserInterface(uid, component);
-        UpdateMachineConfigureUserInterface(uid, component);
-    }
-
-    #endregion
 }

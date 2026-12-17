@@ -1,4 +1,14 @@
 # PLEASE, KEEP THIS FILE ALPHABETIZED
+# Starlight, Neocyte tags moved to _Starlight/Species/Neocyte/tags.yml because they were all renamed.
+
+- type: Tag
+  id: ATVKeys
+
+- type: Tag
+  id: ClowncarKeys
+
+- type: Tag
+  id: ElectricScooter
 
 - type: Tag
   id: GasTurbineBlade
@@ -13,67 +23,34 @@
   id: ReactorPart
 
 - type: Tag
-  id: IPC
-
-- type: Tag
   id: OilPack
 
 - type: Tag
-  id: ProtoArachnid
+  id: MotorcycleKeys
 
 - type: Tag
-  id: ProtoAvali
-
-- type: Tag
-  id: ProtoCyclorite # Starlight, Cyclops -> Cyclorite
-
-- type: Tag
-  id: ProtoDwarf # Starlight, Dawi -> Dwarf
-
-- type: Tag
-  id: ProtoDiona # Starlight, Dionae -> Diona
-
-- type: Tag
-  id: ProtoFelionoid # Starlight, Feline -> Felionoid
-
-- type: Tag
-  id: ProtoHuman # Starlight, Humie -> Human
-
-- type: Tag
-  id: ProtoMoth
-
-- type: Tag
-  id: ProtoReptilian # Starlight, ProtoReptile -> ProtoReptilian
-
-- type: Tag
-  id: ProtoResomi
-
-- type: Tag
-  id: ProtoSlimePerson
-
-- type: Tag
-  id: ProtoThaven
-
-- type: Tag
-  id: ProtoVox
-
-- type: Tag
-  id: ProtoVulp
-
-- type: Tag
-  id: ProtoKin
-
-- type: Tag
-  id: Protogen
-
-- type: Tag
-  id: ProtogenCybernetics
+  id: NTVKeys
 
 - type: Tag
   id: RamChip
 
 - type: Tag
+  id: ScooterElectricKeys
+
+- type: Tag
+  id: ScooterElectricSecurityKeys
+
+- type: Tag
+  id: ScooterElectricSyndicateKeys
+
+- type: Tag
+  id: SecurityElectricScooter
+
+- type: Tag
   id: SiliconEmotesFH
 
 - type: Tag
-  id: TrueProtogen
+  id: VehicleLightArmor
+
+- type: Tag
+  id: VehicleKey

@@ -5,13 +5,10 @@ using Robust.Client.UserInterface.CustomControls;
 using Robust.Client.UserInterface.XAML;
 using Robust.Shared.Prototypes;
 using Content.Client.Access.UI;
-using Content.Client.Doors.Electronics;
 using Content.Shared.Access;
-using Content.Shared.Doors.Electronics;
-using FancyWindow = Content.Client.UserInterface.Controls.FancyWindow;
 // Starlight Start
 using Content.Client._Starlight.Access.UI;
-using System.Collections.Generic;
+
 // Starlight End
 
 namespace Content.Client.Doors.Electronics;
@@ -29,9 +26,9 @@ public sealed partial class DoorElectronicsConfigurationMenu : DefaultWindow
     private ProtoId<AccessGroupPrototype>? _selectedGroup = null;
     private List<ProtoId<AccessGroupPrototype>> _groups = new();
     private List<ProtoId<AccessLevelPrototype>> _allLevels = new();
-    private HashSet<ProtoId<AccessLevelPrototype>> _pressedLevels = new();
+    private readonly PendingAccessSelection _selection = new();
     private ButtonGroup _accessGroupButtonGroup = new();
-    public event Action<List<ProtoId<AccessLevelPrototype>>>? OnSubmit;
+
     public event Action<ProtoId<AccessGroupPrototype>>? OnGroupSelected;
     // Starlight End
 
@@ -42,8 +39,16 @@ public sealed partial class DoorElectronicsConfigurationMenu : DefaultWindow
         // Title = Loc.GetString("door-electronics-title");
         AccessGroupControlContainer.AddChild(_accessGroups);
         AccessLevelControlContainer.AddChild(_accessButtons);
-        // Starlight edit End
+        _accessButtons.OnAccessToggled += ForwardAccessToggle;
+
     }
+
+    private void ForwardAccessToggle(ProtoId<AccessLevelPrototype> id, bool pressed)
+    {
+        _selection.Toggle(id, pressed);
+        OnAccessChanged?.Invoke(_selection.Pending.ToList());
+    }
+    // Starlight edit End
 
     public void Reset(IPrototypeManager protoManager, List<ProtoId<AccessLevelPrototype>> accessLevels)
     {
@@ -61,29 +66,38 @@ public sealed partial class DoorElectronicsConfigurationMenu : DefaultWindow
                 _selectedGroup = _groups[0];
         }
 
-        _accessGroups.Populate(_groups, _selectedGroup ?? (_groups.Count > 0 ? _groups[0] : default), IoCManager.Resolve<IPrototypeManager>());
+        var protoMan = IoCManager.Resolve<IPrototypeManager>();
 
-        foreach (var button in _accessGroups.ButtonsList.Values)
+        if (pressedAccessList == null)
+            _selection.ShownGroups.Clear();
+
+        if (_selection.CheckGroupsChanged(_groups, _selectedGroup))
         {
-            button.Group = _accessGroupButtonGroup;
-            button.ToggleMode = true;
-        }
-        foreach (var (id, button) in _accessGroups.ButtonsList)
-        {
-            button.OnPressed += _ =>
+            _accessGroups.Populate(_groups, _selectedGroup ?? (_groups.Count > 0 ? _groups[0] : default), protoMan);
+
+            foreach (var button in _accessGroups.ButtonsList.Values)
             {
-                if (_selectedGroup != id)
+                button.Group = _accessGroupButtonGroup;
+                button.ToggleMode = true;
+            }
+            foreach (var (id, button) in _accessGroups.ButtonsList)
+            {
+                button.OnPressed += _ =>
                 {
-                    _selectedGroup = id;
-                    UpdateAccessButtons();
-                    OnGroupSelected?.Invoke(id);
-                }
-                if (!button.Pressed)
-                    button.Pressed = true;
-            };
+                    if (_selectedGroup != id)
+                    {
+                        _selectedGroup = id;
+                        UpdateAccessButtons();
+                        OnGroupSelected?.Invoke(id);
+                    }
+                    if (!button.Pressed)
+                        button.Pressed = true;
+                };
+            }
         }
 
-        _pressedLevels = (pressedAccessList ?? new List<ProtoId<AccessLevelPrototype>>()).ToHashSet();
+        if (pressedAccessList != null)
+            _selection.SyncFromServer(pressedAccessList, null, true);
         UpdateAccessButtons();
     }
 
@@ -94,22 +108,7 @@ public sealed partial class DoorElectronicsConfigurationMenu : DefaultWindow
         if (_selectedGroup != null && protoMan.TryIndex(_selectedGroup.Value, out var group))
             levels = group.Tags.ToList();
 
-        _accessButtons.Populate(levels, protoMan);
-
-        foreach (var (id, button) in _accessButtons.ButtonsList)
-        {
-            button.Pressed = _pressedLevels.Contains(id);
-            button.Group = null;
-            button.ToggleMode = true;
-            button.OnPressed += _ =>
-            {
-                if (button.Pressed)
-                    _pressedLevels.Add(id);
-                else
-                    _pressedLevels.Remove(id);
-                OnAccessChanged?.Invoke(_pressedLevels.Where(level => levels.Contains(level)).ToList());
-            };
-        }
+        _accessButtons.UpdateState(_selection.Pending.ToList(), _selectedGroup, protoMan, levels);
     // Starlight edit End
     }
 }

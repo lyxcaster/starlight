@@ -1,0 +1,58 @@
+- type: body
+  id: NeoThaven
+  name: neo-thaven
+  root: torso
+  slots:
+    head:
+      part: HeadThaven
+      connections:
+      - torso
+      organs:
+        brain: OrganThavenBrain
+        eyes: OrganNeocyteEyes
+        tongue: OrganNeocyteTongue
+        eye_implant: null
+        nose_implant: null # 🌟Starlight🌟
+        brain_implant: null
+    torso:
+      part: TorsoThaven
+      connections:
+      - right arm
+      - left arm
+      - right leg
+      - left leg
+      organs:
+        heart: OrganNeocyteHeart
+        lungs: OrganNeocyteLungs
+        stomach: OrganNeocyteStomach
+        liver: OrganNeocyteLiver
+        kidneys: OrganNeocyteKidneys
+        cavity: null
+    right arm:
+      part: RightArmNeoThaven
+      connections:
+      - right hand
+    left arm:
+      part: LeftArmNeoThaven
+      connections:
+      - left hand
+    right hand:
+      part: RightHandNeoThaven
+      organs:
+        hand_implant: null
+    left hand:
+      part: LeftHandNeoThaven
+      organs:
+        hand_implant: null
+    right leg:
+      part: RightLegNeoThaven
+      connections:
+      - right foot
+    left leg:
+      part: LeftLegNeoThaven
+      connections:
+      - left foot
+    right foot:
+      part: RightFootNeoThaven
+    left foot:
+      part: LeftFootNeoThaven

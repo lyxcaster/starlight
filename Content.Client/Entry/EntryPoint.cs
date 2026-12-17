@@ -1,11 +1,13 @@
 using Content.Client._Starlight.Managers;
 using Content.Client._Starlight.Achievement;
-using Content.Client._NullLink; // NullLink
+using Content.Client._Starlight.Graphics;
+using Content.Client._NullLink;
 using Content.Client.Administration.Managers;
 using Content.Client.Changelog;
 using Content.Client.Chat.Managers;
 using Content.Client.DebugMon;
 using Content.Client.Eui;
+using Content.Client.FeedbackPopup;
 using Content.Client.Fullscreen;
 using Content.Client.GameTicking.Managers;
 using Content.Client.GhostKick;
@@ -30,12 +32,10 @@ using Content.Client.Voting;
 using Content.Shared._NullLink;
 using Content.Shared._Starlight.DocumentManager;
 using Content.Shared.Ame.Components;
-using Content.Shared.Gravity;
 using Content.Shared.Localizations;
 using Robust.Client;
 using Robust.Client.Graphics;
 using Robust.Client.Input;
-using Robust.Client.Player;
 using Robust.Client.Replays.Loading;
 using Robust.Client.State;
 using Robust.Client.UserInterface;
@@ -87,8 +87,12 @@ namespace Content.Client.Entry
         [Dependency] private INullLinkPlayerRolesManager _nullLinkPlayerRolesManager = default!; //NullLink
         [Dependency] private INullLinkPlayerResourcesManager _nullLinkResourcesManager = default!; //NullLink
         [Dependency] private ISharedNullLinkPlayerRolesReqManager _sharedNullLinkPlayer = default!; //NullLink
-        [Dependency] private PreWrittenDocumentManager _documentManager = default!; // Starlight
-        [Dependency] private IClientAchievementManager _achievementManager = default!; // Starlight
+        [Dependency] private ClientFeedbackManager _feedbackManager = null!;
+        #region Starlight
+        [Dependency] private PreWrittenDocumentManager _documentManager = default!;
+        [Dependency] private IClientAchievementManager _achievementManager = default!;
+        [Dependency] private GraphicsQualityManager _graphicsQuality = default!;
+        #endregion
 
         public override void PreInit()
         {
@@ -191,6 +195,7 @@ namespace Content.Client.Entry
             _userInterfaceManager.SetActiveTheme(_configManager.GetCVar(CVars.InterfaceTheme));
             _documentParsingManager.Initialize();
             _titleWindowManager.Initialize();
+            _feedbackManager.Initialize();
 
             _jobRequirements.Initialize(); //🌟Starlight🌟
 
@@ -209,7 +214,10 @@ namespace Content.Client.Entry
             _sharedNullLinkPlayer.Initialize();
             // NullLink end
 
-            _achievementManager.Initialize(); // Starlight
+            // Starlight-start
+            _achievementManager.Initialize();
+            _graphicsQuality.Initialize();
+            // Starlight-end
 
             // Disable engine-default viewport since we use our own custom viewport control.
             _userInterfaceManager.MainViewport.Visible = false;
@@ -256,6 +264,7 @@ namespace Content.Client.Entry
             if (level == ModUpdateLevel.FramePreEngine)
             {
                 _debugMonitorManager.FrameUpdate();
+                _graphicsQuality.FrameUpdate(frameEventArgs); // Starlight-edit
             }
 
             if (level == ModUpdateLevel.PreEngine)

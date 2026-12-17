@@ -6,3 +6,22 @@
     - Toxin
     - Airloss
     - Genetic
+
+- type: damageContainer
+  id: MalignStructure
+  supportedGroups:
+  - Brute
+  - Metaphysical
+  supportedTypes:
+  - Heat
+  - Shock
+  - Structural
+
+- type: damageContainer
+  id: IPC
+  supportedGroups:
+    - Brute
+    - Burn
+  supportedTypes:
+    - Bloodloss
+    - Radiation

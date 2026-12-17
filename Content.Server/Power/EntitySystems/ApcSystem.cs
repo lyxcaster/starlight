@@ -35,7 +35,6 @@ public sealed partial class ApcSystem : EntitySystem
         UpdatesAfter.Add(typeof(PowerNetSystem));
 
         SubscribeLocalEvent<ApcComponent, BoundUIOpenedEvent>(OnBoundUiOpen);
-        SubscribeLocalEvent<ApcComponent, ComponentStartup>(OnApcStartup);
         SubscribeLocalEvent<ApcComponent, ChargeChangedEvent>(OnBatteryChargeChanged);
         SubscribeLocalEvent<ApcComponent, ApcToggleMainBreakerMessage>(OnToggleMainBreaker);
         SubscribeLocalEvent<ApcComponent, GotEmaggedEvent>(OnEmagged);
@@ -57,6 +56,11 @@ public sealed partial class ApcSystem : EntitySystem
 
             if (apc.NeedStateUpdate)
             {
+                // Starlight - start
+                if (!apc.BatteryRecoveryActive)
+                    TryStartBatteryRecovery(uid, apc, battery);
+                // Starlight - end
+
                 UpdateApcState(uid, apc, battery);
             }
 
@@ -87,14 +91,28 @@ public sealed partial class ApcSystem : EntitySystem
     // Change the APC's state only when the battery state changes, or when it's first created.
     private void OnBatteryChargeChanged(EntityUid uid, ApcComponent component, ref ChargeChangedEvent args)
     {
-        UpdateApcState(uid, component);
+        // Defer until the next tick.
+        component.NeedStateUpdate = true;
     }
 
-    private static void OnApcStartup(EntityUid uid, ApcComponent component, ComponentStartup args)
+    [SubscribeLocalEvent] // Starlight
+    private void OnApcStartup(Entity<ApcComponent> ent, ref ComponentStartup args) // Starlight
     {
         // We cannot update immediately, as various network/battery state is not valid yet.
         // Defer until the next tick.
-        component.NeedStateUpdate = true;
+        ent.Comp.NeedStateUpdate = true; // Starlight
+
+        // Starlight - start
+        if (!ent.Comp.BatteryRecoveryActive)
+            return;
+
+        RegisterBatteryRecovery(ent.Owner);
+        if (!TryComp<PowerNetworkBatteryComponent>(ent.Owner, out var battery))
+            return;
+
+        battery.CanDischarge = false;
+        battery.LoadingNetworkDemand = ent.Comp.BatteryRecoveryRequiredOutput;
+        // Starlight - end
     }
 
     private void OnBoundUiOpen(EntityUid uid, ApcComponent component, BoundUIOpenedEvent args)
@@ -135,7 +153,12 @@ public sealed partial class ApcSystem : EntitySystem
             return;
 
         apc.MainBreakerEnabled = !apc.MainBreakerEnabled;
-        battery.CanDischarge = apc.MainBreakerEnabled;
+        // Starlight - start
+        if (user != null)
+            ResetBatteryRecoveryForManualToggle(uid, apc, battery);
+
+        battery.CanDischarge = apc.MainBreakerEnabled && !apc.BatteryRecoveryActive;
+        // Starlight - end
 
         if (apc.MainBreakerEnabled)
             apc.TripFlag = false;

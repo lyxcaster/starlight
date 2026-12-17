@@ -1,0 +1,58 @@
+- type: body
+  id: NeoAvali
+  name: neo-avali
+  root: torso
+  slots:
+    head:
+      part: HeadAvali
+      connections:
+      - torso
+      organs:
+        brain: OrganNeocyteBrain
+        eyes: OrganNeocyteEyes
+        tongue: OrganNeoAvaliTongue
+        eye_implant: null
+        nose_implant: null # 🌟Starlight🌟
+        brain_implant: BrainImplantNexus
+    torso:
+      part: TorsoAvali
+      connections:
+      - right arm
+      - left arm
+      - right leg
+      - left leg
+      organs:
+        heart: OrganNeoAvaliHeart
+        lungs: OrganNeoAvaliLungs
+        stomach: OrganNeoAvaliStomach
+        liver: OrganNeoAvaliLiver
+        kidneys: OrganNeocyteKidneys
+        cavity: null
+    right arm:
+      part: RightArmNeoAvali
+      connections:
+      - right hand
+    left arm:
+      part: LeftArmNeoAvali
+      connections:
+      - left hand
+    right hand:
+      part: RightHandNeoAvali
+      organs:
+        hand_implant: null
+    left hand:
+      part: LeftHandNeoAvali
+      organs:
+        hand_implant: null
+    right leg:
+      part: RightLegNeoAvali
+      connections:
+      - right foot
+    left leg:
+      part: LeftLegNeoAvali
+      connections:
+      - left foot
+    right foot:
+      part: RightFootNeoAvali
+    left foot:
+      part: LeftFootNeoAvali

@@ -34,9 +34,29 @@
             <Button HorizontalExpand="True" Name="BrainButton" ToggleMode="False" Margin="0" MinHeight="40" StyleClasses="OpenLeft">
                 <SpriteView Name="BrainView" HorizontalAlignment="Left" VerticalAlignment="Center"/>
             </Button>
+            <Button HorizontalExpand="True" Name="LockdownButton" Margin="0 10 0 0"/> <!-- Starlight -->
+            <Button HorizontalExpand="True" Name="ResetChassisButton" Margin="0 5 0 0" Text="{Loc 'borg-ui-reset-chassis'}" Visible="False"/> <!-- Starlight -->
         </BoxContainer>
         <customControls:VSeparator/>
         <BoxContainer Orientation="Vertical" VerticalExpand="True" HorizontalExpand="True" Margin="15 10 15 15">
+            <!--Starlight Start-->
+            <Label Text="{Loc 'borg-ui-swappable-modules-label'}" Margin="0 0 0 5"/>
+            <PanelContainer VerticalExpand="True">
+                <PanelContainer.PanelOverride>
+                    <gfx:StyleBoxFlat BackgroundColor="#1B1B1E"/>
+                </PanelContainer.PanelOverride>
+                <BoxContainer VerticalExpand="True" Orientation="Vertical">
+                    <ScrollContainer HScrollEnabled="False" HorizontalExpand="True" VerticalExpand="True">
+                        <BoxContainer Orientation="Vertical" HorizontalExpand="True" VerticalExpand="True" Name="SwappableModuleContainer" RectClipContent="True"/>
+                    </ScrollContainer>
+                    <Label Name="ModuleCounter"
+                           HorizontalAlignment="Right"
+                           VerticalAlignment="Bottom"
+                           StyleClasses="WindowFooterText"
+                           Margin="5"/>
+                </BoxContainer>
+            </PanelContainer>
+            <!--Starlight End-->
             <Label Text="{Loc 'borg-ui-modules-label'}" Margin="0 0 0 5"/>
             <PanelContainer VerticalExpand="True">
                 <PanelContainer.PanelOverride>
@@ -46,11 +66,13 @@
                     <ScrollContainer HScrollEnabled="False" HorizontalExpand="True" VerticalExpand="True">
                         <BoxContainer Orientation="Vertical" HorizontalExpand="True" VerticalExpand="True" Name="ModuleContainer" RectClipContent="True"/>
                     </ScrollContainer>
+                    <!-- Starlight start
                     <Label Name="ModuleCounter"
                            HorizontalAlignment="Right"
                            VerticalAlignment="Bottom"
                            StyleClasses="WindowFooterText"
                            Margin="5"/>
+                    Starlight end -->
                 </BoxContainer>
             </PanelContainer>
         </BoxContainer>

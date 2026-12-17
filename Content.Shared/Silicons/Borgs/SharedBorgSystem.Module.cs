@@ -6,14 +6,12 @@ using Content.Shared.Interaction.Components;
 using Content.Shared.Localizations;
 using Content.Shared.Silicons.Borgs.Components;
 using Robust.Shared.Containers;
-#region Starlight
-using Content.Shared.Tag;
 using Content.Shared.Interaction;
 using Content.Shared.Tools.Components;
 using Content.Shared.Tools.Systems;
-using System.Linq;
 using Content.Shared._Starlight.Silicons;
-#endregion Starlight
+using Content.Shared._Starlight.Silicons.Borgs;
+using Content.Shared._Starlight.Sound;
 
 namespace Content.Shared.Silicons.Borgs;
 
@@ -34,6 +32,7 @@ public abstract partial class SharedBorgSystem
         SubscribeLocalEvent<SelectableBorgModuleComponent, BorgModuleActionSelectedEvent>(OnSelectableAction);
 
         SubscribeLocalEvent<ItemBorgModuleComponent, ComponentStartup>(OnProvideItemStartup);
+        SubscribeLocalEvent<ItemBorgModuleComponent, BorgModuleInstalledEvent>(OnItemModuleInstalled); // Starlight
         SubscribeLocalEvent<ItemBorgModuleComponent, BorgModuleSelectedEvent>(OnItemModuleSelected);
         SubscribeLocalEvent<ItemBorgModuleComponent, BorgModuleUnselectedEvent>(OnItemModuleUnselected);
         SubscribeLocalEvent<ItemBorgModuleComponent, AfterInteractUsingEvent>(OnInteractUsing);//Starlight
@@ -65,6 +64,9 @@ public abstract partial class SharedBorgSystem
 
     private void OnWhitelistExamine(Entity<BorgModuleWhitelistComponent> ent, ref ExaminedEvent args)
     {
+        if (ent.Comp.WhitelistInfo is null)
+            return;
+
         using (args.PushGroup(nameof(BorgModuleComponent), 1))
         {
             args.PushMarkup(Loc.GetString(ent.Comp.WhitelistInfo));
@@ -111,6 +113,11 @@ public abstract partial class SharedBorgSystem
             return;
 
         UninstallModule((chassis, chassisComp), module.AsNullable());
+
+        // Starlight-start
+        if (module.Comp.DefaultModule && !TerminatingOrDeleted(module))
+            SetBorgModuleDefault(module, false);
+        // Starlight-end
     }
      #endregion
 
@@ -229,16 +236,18 @@ public abstract partial class SharedBorgSystem
                     // Starlight edit end
                 }
             }
-            else if (hand.Item is { } itemProto)
+            else if (hand.Item is { } itemProto && !(IsDroppableHand(hand) && HasComp<BorgChassisResetComponent>(chassis))) // Starlight - a reset chassis gets no new items.
             {
                 item = PredictedSpawnAtPosition(itemProto, xform.Coordinates);
             }
 
             if (item is { } pickUp)
             {
+                EnsureComp<SilentPickupComponent>(pickUp); // Starlight: switching modules should not rattle every tool
                 _hands.DoPickup(chassis, handId, pickUp, hands);
+                RemComp<SilentPickupComponent>(pickUp); // Starlight
 
-                if (!hand.ForceRemovable && hand.Hand.Whitelist == null && hand.Hand.Blacklist == null)
+                if (!IsDroppableHand(hand)) // Starlight
                 {
                     _tag.AddTag(pickUp, module.Comp.ModuleItemTag); // Starlight
                     EnsureComp<UnremoveableComponent>(pickUp);
@@ -258,6 +267,8 @@ public abstract partial class SharedBorgSystem
         module.Comp.Spawned = true;
         Dirty(module);
     }
+
+    private static bool IsDroppableHand(BorgHand hand) => hand.ForceRemovable || hand.Hand.Whitelist != null || hand.Hand.Blacklist != null; // Starlight
 
     private void RemoveProvidedItems(Entity<BorgChassisComponent?> chassis, Entity<ItemBorgModuleComponent?> module)
     {

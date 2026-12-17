@@ -14,7 +14,7 @@ namespace Content.Client.Popups;
 /// <summary>
 /// Draws popup text, either in world or on screen.
 /// </summary>
-public sealed class PopupOverlay : Overlay
+public sealed partial class PopupOverlay : Overlay // Starlight
 {
     private static readonly ProtoId<ShaderPrototype> UnshadedShader = "unshaded";
 
@@ -50,6 +50,7 @@ public sealed class PopupOverlay : Overlay
         _popup = popup;
         _controller = controller;
 
+        InitializeStarlight(); // Starlight
         _shader = protoManager.Index(UnshadedShader).Instance();
     }
 
@@ -76,7 +77,11 @@ public sealed class PopupOverlay : Overlay
             return;
 
         var matrix = args.ViewportControl.GetWorldToScreenMatrix();
-        var ourEntity = _playerMgr.LocalEntity;
+        // Starlight - start
+        EntityUid? ourEntity = _remoteControl.TryGetViewportEntity(args, out var viewer)
+            ? viewer
+            : _playerMgr.LocalEntity;
+        // Starlight - end
         var viewPos = new MapCoordinates(args.WorldAABB.Center, args.MapId);
         var ourPos = args.WorldBounds.Center;
         if (ourEntity != null)
@@ -96,7 +101,7 @@ public sealed class PopupOverlay : Overlay
 
             // Should handle fade here too wyci.
             if (!args.WorldBounds.Contains(mapPos.Position) || !_examine.InRangeUnOccluded(viewPos, mapPos, distance,
-                    e => e == popup.InitialPos.EntityId || e == ourEntity, entMan: _entManager))
+                    e => e == popup.InitialPos.EntityId || e == ourEntity))
                 continue;
 
             var pos = Vector2.Transform(mapPos.Position, matrix);

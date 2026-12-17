@@ -6,6 +6,7 @@ using Content.Shared.DoAfter;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
 using Content.Shared.Inventory;
+using Content.Shared.Inventory.VirtualItem;
 using Content.Shared.Item;
 using Content.Shared.Popups;
 using Content.Shared.Standing;
@@ -16,6 +17,7 @@ using Robust.Shared.Network;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Reflection;
 using Robust.Shared.Serialization.Manager;
+using System.Linq;
 using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared._Starlight.Medical.Surgery.Components;
 
@@ -50,6 +52,8 @@ public abstract partial class SharedSurgerySystem : EntitySystem
 
         InitializeSteps();
         InitializeConditions();
+        InitializeVerbs();
+        InitializeExamine();
     }
 
     public bool IsSurgeryValid
@@ -89,7 +93,7 @@ public abstract partial class SharedSurgerySystem : EntitySystem
         return !ev.Cancelled;
     }
 
-    protected List<EntityUid> GetTools(EntityUid surgeon) => [.. _hands.EnumerateHeld(surgeon)];
+    protected List<EntityUid> GetTools(EntityUid surgeon) => [.. _hands.EnumerateHeld(surgeon).Where(held => !HasComp<VirtualItemComponent>(held))];
 
     public bool IsLyingDown(EntityUid entity)
     {
@@ -112,5 +116,38 @@ public abstract partial class SharedSurgerySystem : EntitySystem
 
     protected virtual void RefreshUI(EntityUid body)
     {
+    }
+
+    /// <summary>
+    /// Records a component type installed by a functional organ.
+    /// </summary>
+    /// <remarks>
+    /// FunctionalOrganComponent restricts write/execute access to this class; OrganSystem
+    /// (server) goes through this instead of touching Installed directly.
+    /// </remarks>
+    /// <param name="ent">The organ that installed the component.</param>
+    /// <param name="type">The installed component's type.</param>
+    public void AddInstalledComponent(Entity<FunctionalOrganComponent?> ent, Type type)
+    {
+        if (!Resolve(ent, ref ent.Comp, false))
+            return;
+
+        ent.Comp.Installed.Add(type);
+    }
+
+    /// <summary>
+    /// Clears the component types tracked for a functional organ.
+    /// </summary>
+    /// <remarks>
+    /// FunctionalOrganComponent restricts write/execute access to this class; OrganSystem
+    /// (server) goes through this instead of touching Installed directly.
+    /// </remarks>
+    /// <param name="ent">The organ whose tracked components should be cleared.</param>
+    public void ClearInstalledComponents(Entity<FunctionalOrganComponent?> ent)
+    {
+        if (!Resolve(ent, ref ent.Comp, false))
+            return;
+
+        ent.Comp.Installed.Clear();
     }
 }

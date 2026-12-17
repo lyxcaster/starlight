@@ -1,0 +1,58 @@
+- type: body
+  id: NeoKin
+  name: neokin
+  root: torso
+  slots:
+    head:
+      part: HeadShadekin
+      connections:
+      - torso
+      organs:
+        brain: OrganNeocyteBrain
+        eyes: OrganNeoKinEyes
+        tongue: OrganNeoKinTongue
+        eye_implant: null
+        nose_implant: null # 🌟Starlight🌟
+        brain_implant: null
+    torso:
+      part: TorsoShadekin
+      connections:
+      - right arm
+      - left arm
+      - right leg
+      - left leg
+      organs:
+        heart: OrganNeocyteHeart
+        core: OrganShadekinCore
+        stomach: OrganNeocyteStomach
+        liver: OrganNeocyteLiver
+        kidneys: OrganNeocyteKidneys
+        cavity: null
+    right arm:
+      part: RightArmNeoShadekin
+      connections:
+      - right hand
+    left arm:
+      part: LeftArmNeoShadekin
+      connections:
+      - left hand
+    right hand:
+      part: RightHandNeoShadekin
+      organs:
+        hand_implant: null
+    left hand:
+      part: LeftHandNeoShadekin
+      organs:
+        hand_implant: null
+    right leg:
+      part: RightLegNeoShadekin
+      connections:
+      - right foot
+    left leg:
+      part: LeftLegNeoShadekin
+      connections:
+      - left foot
+    right foot:
+      part: RightFootNeoShadekin
+    left foot:
+      part: LeftFootNeoShadekin

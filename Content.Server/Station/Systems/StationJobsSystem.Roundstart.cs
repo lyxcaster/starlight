@@ -1,14 +1,12 @@
 using System.Linq;
 using Content.Server.Administration.Managers;
 using Content.Server.Antag;
-using Content.Server.Players.PlayTimeTracking;
 using Content.Server.Preferences.Managers;
 using Content.Server.Station.Components;
 using Content.Server.Station.Events;
 using Content.Shared.Antag;
 using Content.Shared.Preferences;
 using Content.Shared.Roles;
-using Robust.Server.Player;
 using Robust.Shared.Network;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
@@ -66,6 +64,8 @@ public sealed partial class StationJobsSystem
         if (userIdsIn.Count == 0)
             return new();
 
+        RecordRoundJobPreferences(userIdsIn); // Starlight
+
         // We need to modify this collection later, so make a copy of it.
         var userIds = userIdsIn.ToHashSet();
 
@@ -86,6 +86,7 @@ public sealed partial class StationJobsSystem
             }
         }
 
+        _roundStatistics.RecordInitialJobSlots(stationJobs); // Starlight
 
         // We reuse this collection. It tracks what jobs we're currently trying to select players for.
         var currentlySelectingJobs = new Dictionary<EntityUid, Dictionary<ProtoId<JobPrototype>, int?>>(stations.Count);
@@ -115,6 +116,7 @@ public sealed partial class StationJobsSystem
                     goto endFunc;
 
                 var candidates = GetPlayersJobCandidates(weight, selectedPriority, userIds);
+                _roundStatistics.RecordJobCandidates(candidates); // Starlight
 
                 var optionsRemaining = 0;
 
@@ -270,6 +272,7 @@ public sealed partial class StationJobsSystem
         }
 
         endFunc:
+        _roundStatistics.RecordRoundStartJobAssignments(assigned); // Starlight
         return assigned;
     }
 
@@ -348,13 +351,13 @@ public sealed partial class StationJobsSystem
             var selectedAntags = _antag.GetPreSelectedAntagSpecifiers(session);
             if (selectedAntags.Count > 0)
             {
-                var selectedAntagPrefs = new HashSet<ProtoId<AntagPrototype>>();
+                var selectedAntagDefinitions = new List<AntagSpecifierPrototype>(); // Starlight
                 foreach (var antag in selectedAntags)
                 {
                     if (!_prototypeManager.Resolve(antag, out var antagProto))
                         continue;
 
-                    selectedAntagPrefs.UnionWith(antagProto.PrefRoles);
+                    selectedAntagDefinitions.Add(antagProto); // Starlight
                 }
 
                 antagCharacterJobs = new HashSet<ProtoId<JobPrototype>>();
@@ -363,8 +366,16 @@ public sealed partial class StationJobsSystem
                     if (character is not HumanoidCharacterProfile { Enabled: true } humanoid)
                         continue;
 
-                    if (!humanoid.AntagPreferences.Overlaps(selectedAntagPrefs))
+                    #region Starlight
+                    // A single character must satisfy every reservation. Taking the union of
+                    // preferences allows profile A to qualify one antag while profile B is spawned.
+                    if (selectedAntagDefinitions.Count != selectedAntags.Count ||
+                        !selectedAntagDefinitions.All(definition =>
+                            _antag.IsProfileValidForAntag(session, humanoid, definition)))
+                    {
                         continue;
+                    }
+                    #endregion
 
                     antagCharacterJobs.UnionWith(humanoid.JobPreferences);
                 }

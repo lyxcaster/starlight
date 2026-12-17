@@ -1,0 +1,58 @@
+- type: body
+  id: NeoReptilian
+  name: neo-reptilian
+  root: torso
+  slots:
+    head:
+      part: HeadReptilian
+      connections:
+      - torso
+      organs:
+        brain: OrganNeocyteBrain
+        eyes: OrganNeocyteEyes
+        tongue: OrganNeoReptilianTongue
+        eye_implant: null
+        nose_implant: null # 🌟Starlight🌟
+        brain_implant: null
+    torso:
+      part: TorsoReptilian
+      connections:
+      - right arm
+      - left arm
+      - right leg
+      - left leg
+      organs:
+        heart: OrganNeocyteHeart
+        lungs: OrganNeocyteLungs
+        stomach: OrganNeocyteStomach
+        liver: OrganNeocyteLiver
+        kidneys: OrganNeocyteKidneys
+        cavity: null
+    right arm:
+      part: RightArmNeoReptilian
+      connections:
+      - right hand
+    left arm:
+      part: LeftArmNeoReptilian
+      connections:
+      - left hand
+    right hand:
+      part: RightHandNeoReptilian
+      organs:
+        hand_implant: null
+    left hand:
+      part: LeftHandNeoReptilian
+      organs:
+        hand_implant: null
+    right leg:
+      part: RightLegNeoReptilian
+      connections:
+      - right foot
+    left leg:
+      part: LeftLegNeoReptilian
+      connections:
+      - left foot
+    right foot:
+      part: RightFootNeoReptilian
+    left foot:
+      part: LeftFootNeoReptilian
